@@ -1,0 +1,9 @@
+line-length = 120
+target-version = "py310"
+
+[lint]
+select = ["E", "F", "W", "B", "UP"]
+
+[lint.per-file-ignores]
+# Test fixtures are real lock-file lines and URLs; keeping them on one line keeps them realistic.
+"tests/*" = ["E501"]

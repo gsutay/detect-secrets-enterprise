@@ -1,0 +1,5 @@
+# Inputs for requirements.lock. Regenerate the lock with: python scripts/lock.py
+#
+# The tool itself is pinned exactly; its dependencies resolve to current releases and are
+# locked with sha256 hashes, so every machine installs byte-identical packages.
+detect-secrets==1.5.0

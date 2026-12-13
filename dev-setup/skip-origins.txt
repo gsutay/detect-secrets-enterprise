@@ -1,0 +1,10 @@
+# Repositories the hook never scans and scan-repo refuses, matched against the clone's origin URL.
+# Use it for organizations your secret-scanning program doesn't cover, for example an archive
+# organization or one a separate team manages. Edit before you build and distribute the package.
+#
+# One pattern per line, * as wildcard, matched case-insensitively against the origin in host/path
+# form: https://github.com/Example-Archive/repo.git and git@github.com:example-archive/repo.git are
+# both github.com/example-archive/repo. Blank lines and lines starting with # are ignored.
+#
+# Example:
+# github.com/example-archive/*

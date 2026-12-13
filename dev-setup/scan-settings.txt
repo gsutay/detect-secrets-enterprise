@@ -1,0 +1,20 @@
+# Shared scan settings: applied by the pre-commit hook and scan-repo on every machine, on top of
+# each repository's .secrets.baseline. Edit this file before you build and distribute the package.
+#
+# One option per line: <option> <value>. Allowed options: exclude-lines, exclude-files,
+# exclude-secrets, disable-filter, disable-plugin (the detect-secrets options of the same names).
+# Blank lines and lines starting with # are ignored. Give every rule a reason, and measure its
+# effect before adding it (see docs/scan-tuning.md).
+
+# Scan lock files. By default detect-secrets skips well-known lock files entirely, which also skips
+# credentials embedded in them, such as a registry token in a package-lock.json "resolved" URL.
+disable-filter detect_secrets.filters.heuristic.is_lock_file
+
+# ...and skip only their checksum lines, which are high-entropy by design. Measured: these three
+# rules remove every checksum finding from the sample in docs/scan-tuning.md.
+# npm, pnpm, Yarn: "integrity": "sha512-...", integrity: sha512-..., integrity sha512-...
+exclude-lines integrity"?:? "?sha(1|256|384|512)-[A-Za-z0-9+/]+={0,2}
+# NuGet packages.lock.json: "contentHash": "<base64>"
+exclude-lines "contentHash": ?"[A-Za-z0-9+/]+={0,2}"
+# SwiftPM Package.resolved: "revision" : "<40-character commit id>"
+exclude-lines "revision" ?: ?"[0-9a-f]{40}"

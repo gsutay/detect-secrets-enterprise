@@ -1,0 +1,9 @@
+version: 2
+updates:
+  # Actions only. The detect-secrets lock is regenerated with scripts/lock.py and released
+  # deliberately: every change to it reaches engineers' machines.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5

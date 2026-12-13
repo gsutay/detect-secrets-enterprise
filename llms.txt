@@ -1,0 +1,30 @@
+# detect-secrets-enterprise
+
+> Enterprise rollout of secret scanning with upstream detect-secrets on GitHub Enterprise Cloud: a hash-locked, one-command developer setup for Linux, macOS and Windows (isolated venv, global chaining pre-commit hook, shared scan settings that scan lock files but skip checksum lines, reports without secret values), plus a phased rollout playbook (requirements, design with rulesets as the enforcement switch, rollout plan, runbook, announcements, scan-tuning measurements).
+
+## Start here
+- [README](README.md): what it is, why, highlights, downloads
+- [AGENTS.md](AGENTS.md): commands, layout, conventions, invariants for AI agents
+- [QUICK_START.md](QUICK_START.md): for security and platform teams adopting it
+- [Package guide](dev-setup/README.md): for engineers installing it
+
+## Playbook
+- [Requirements](docs/requirements.md)
+- [Design](docs/design.md)
+- [Rollout plan](docs/rollout-plan.md)
+- [Scan tuning and measurements](docs/scan-tuning.md)
+- [Runbook: pause or resume enforcement](docs/runbooks/enforcement-toggle.md)
+- [Announcement templates](docs/communications/announcements.md)
+- [Current state, decisions and gotchas](docs/dev/STATUS.md)
+
+## Code
+- [dev-setup/scan.py](dev-setup/scan.py): engine (hook, repo report, settings check, summary)
+- [dev-setup/install.sh](dev-setup/install.sh), [dev-setup/install.ps1](dev-setup/install.ps1): installers
+- [dev-setup/hooks/dispatch.sh](dev-setup/hooks/dispatch.sh): global hook dispatcher
+- [dev-setup/scan-settings.txt](dev-setup/scan-settings.txt): shared settings
+- [scripts/build.py](scripts/build.py), [scripts/lock.py](scripts/lock.py), [scripts/check.py](scripts/check.py)
+- [tests/](tests/): unit and end-to-end tests
+
+## Optional
+- [Using this repo with AI agents](docs/using-with-ai.md)
+- [CHANGELOG](CHANGELOG.md), [CONTRIBUTING](CONTRIBUTING.md), [SECURITY](SECURITY.md)

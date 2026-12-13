@@ -1,0 +1,73 @@
+name: Release
+# Builds the three developer setup packages from the tagged commit, tests them end to end on
+# Linux, attests their provenance, and publishes them as a GitHub release. Push a tag matching
+# VERSION (v0.1.0) to run it; see CONTRIBUTING.md.
+on:
+  push:
+    tags: ['v*.*.*']
+permissions:
+  contents: read
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: write      # create the release and upload assets
+      id-token: write      # sign the build provenance attestation
+      attestations: write  # store the attestation
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+      - name: Check the tag matches VERSION
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          test "$TAG" = "v$(cat VERSION)" || { echo "::error::Tag $TAG does not match VERSION $(cat VERSION)"; exit 1; }
+      - name: Build and check packages
+        run: |
+          python scripts/build.py
+          python scripts/check.py
+      - name: End-to-end test of the Linux package
+        run: |
+          mkdir -p "$RUNNER_TEMP/pkg"
+          tar -xzf dist/detect-secrets-setup-linux.tar.gz -C "$RUNNER_TEMP/pkg"
+          tests/test-dev-setup.sh "$(echo "$RUNNER_TEMP"/pkg/detect-secrets-setup-*)"
+      - name: Extract release notes from CHANGELOG.md
+        env:
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          python - <<'EOF'
+          import os, re, sys
+          version = open('VERSION', encoding='utf-8').read().strip()
+          text = open('CHANGELOG.md', encoding='utf-8').read()
+          match = re.search(rf'^## v?{re.escape(version)}\b.*?\n(.*?)(?=^## |\Z)', text, re.M | re.S)
+          if not match or not match[1].strip():
+              sys.exit(f'::error::No CHANGELOG.md section for {version}')
+          repo = os.environ['REPOSITORY']
+          extra = ('\n\n**Install:** download the package for your OS below, unpack it, and follow its README.md.'
+                   f'\n\n**Verify a download:** `gh attestation verify detect-secrets-setup-linux.tar.gz --repo {repo}`'
+                   ' (any package), or compare it with SHA256SUMS.txt.\n')
+          open('notes.md', 'w', encoding='utf-8').write(match[1].strip() + extra)
+          EOF
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: |
+            dist/detect-secrets-setup-linux.tar.gz
+            dist/detect-secrets-setup-macos.tar.gz
+            dist/detect-secrets-setup-windows.zip
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          prerelease=()
+          if [[ "$TAG" == *-* ]]; then prerelease=(--prerelease); fi
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag --title "$TAG" \
+            --notes-file notes.md "${prerelease[@]}" \
+            dist/detect-secrets-setup-linux.tar.gz dist/detect-secrets-setup-macos.tar.gz \
+            dist/detect-secrets-setup-windows.zip dist/SHA256SUMS.txt
