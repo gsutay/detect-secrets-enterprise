@@ -56,7 +56,8 @@ Measured with detect-secrets 1.5.0 on synthetic files in each format, lock-file 
 
 Line rules are preferred to whole-file exclusions: a whole-file exclusion is a blind spot, while a
 line rule skips only lines that can't hold a credential. Each rule is anchored on the checksum
-syntax, so `password: "integrity-..."` is still scanned; unit tests check both directions.
+syntax, so a credential on a line that merely mentions the word "integrity" is still scanned; unit
+tests check both directions.
 
 ## Measure your own repositories
 

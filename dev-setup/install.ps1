@@ -190,9 +190,9 @@ $utf8NoBom = New-Object Text.UTF8Encoding($false)
 
 # Command shims, so the virtual environment's own python.exe never lands on PATH.
 New-Item -ItemType Directory -Force -Path $binDir | Out-Null
-$shims = @{ 'detect-secrets' = 'detect_secrets'; 'detect-secrets-hook' = 'detect_secrets.pre_commit_hook' }
-foreach ($cmd in $shims.Keys) {
-  $shim = "@`"%~dp0..\venv\Scripts\python.exe`" -I -m $($shims[$cmd]) %*`r`n"
+foreach ($pair in @(@('detect-secrets', 'detect_secrets'), @('detect-secrets-hook', 'detect_secrets.pre_commit_hook'))) {
+  $cmd, $module = $pair
+  $shim = "@`"%~dp0..\venv\Scripts\python.exe`" -I -m $module %*`r`n"
   [IO.File]::WriteAllText((Join-Path $binDir "$cmd.cmd"), $shim, (New-Object Text.ASCIIEncoding))
 }
 $pathAdded = $false

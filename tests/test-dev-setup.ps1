@@ -64,7 +64,7 @@ function Invoke-Commit([string]$Dir, [string]$Message) {
 # Fake credentials, built at run time so this file doesn't itself trip secret scanners.
 $fakeKey = 'AKIA' + 'IOSFODNN7' + 'EXAMPLE'
 $fakeUrl = 'https://ci-bot:' + 'n0t-a-real-t0ken' + '@registry.example.com/left-pad/-/left-pad-1.3.0.tgz'
-$integrity = 'sha512-XI5MPzVNApjAyhQzphX8BkmKsKUxD4LdyK24iZeQEGHHnuEnaG+XuN6HZMG0hGzAwG9KkWQ5wHbUo2zyc+lA4yQ=='
+$integrity = 'sha512-XI5MPzVNApjAyhQzphX8BkmKsKUxD4LdyK24iZeQEGHHnuEnaG+XuN6HZMG0hGzAwG9KkWQ5wHbUo2zyc+lA4yQ=='  # pragma: allowlist secret
 function Write-Lock([string]$Dir, [string]$Url) {
   $text = "{`n  `"packages`": {`n    `"node_modules/left-pad`": {`n      `"resolved`": `"$Url`",`n      `"integrity`": `"$integrity`"`n    }`n  }`n}`n"
   [IO.File]::WriteAllText((Join-Path $Dir 'package-lock.json'), $text)
